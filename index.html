@@ -1,143 +1,809 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuis Kosakata Bahasa Jepang</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: Inter & Noto Sans JP untuk keterbacaan Kanji/Kana yang optimal -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&display=swap" rel="stylesheet">
+  <title>Kuis Kosakata Bahasa Jepang (40 Kata)</title>
   <style>
+    /* ==========================================================================
+       1. RESET & DESIGN TOKENS (VANILLA CSS MANDIRI 100% OFFLINE/ONLINE)
+       ========================================================================== */
+    :root {
+      --bg-page: #f1f5f9;
+      --bg-card: #ffffff;
+      --bg-subtle: #f8fafc;
+      --border-color: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --primary: #4f46e5;
+      --primary-hover: #4338ca;
+      --primary-soft: #eef2ff;
+      --primary-border: #818cf8;
+
+      --success-bg: #16a34a;
+      --success-dark: #15803d;
+      --success-soft: #dcfce7;
+      --success-border: #22c55e;
+
+      --danger-bg: #dc2626;
+      --danger-dark: #b91c1c;
+      --danger-soft: #fee2e2;
+      --danger-border: #ef4444;
+
+      --radius-sm: 0.5rem;
+      --radius-md: 0.75rem;
+      --radius-lg: 1rem;
+      --radius-xl: 1.25rem;
+      --shadow-card: 0 10px 25px -5px rgba(15, 23, 42, 0.08), 0 8px 10px -6px rgba(15, 23, 42, 0.04);
+      --shadow-modal: 0 25px 50px -12px rgba(15, 23, 42, 0.45);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Hiragino Kaku Gothic ProN", "Yu Gothic", Meiryo, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
     body {
-      font-family: 'Inter', 'Noto Sans JP', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
     }
-    .jp-text {
-      font-family: 'Noto Sans JP', sans-serif;
+
+    /* Utilitas Visibilitas Aman dari Bentrokan Klik */
+    .hidden {
+      display: none !important;
+      pointer-events: none !important;
+      visibility: hidden !important;
     }
-    /* Memastikan modal dan kotak penjelasan muncul seketika tanpa animasi atau transisi */
-    .no-motion {
+
+    /* ==========================================================================
+       2. CONTAINER UTAMA & HEADER
+       ========================================================================== */
+    .app-container {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 42rem;
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+    }
+
+    .app-header {
+      background-color: var(--primary);
+      color: #ffffff;
+      padding: 1.125rem 1.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .header-title {
+      font-size: 1.125rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .header-subtitle {
+      font-size: 0.8125rem;
+      color: #e0e7ff;
+      margin-top: 0.125rem;
+    }
+
+    .score-badge {
+      background-color: rgba(30, 27, 75, 0.35);
+      border: 1px solid rgba(199, 210, 254, 0.35);
+      padding: 0.375rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.875rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 0.375rem;
+      background-color: var(--border-color);
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: #6366f1;
+    }
+
+    /* ==========================================================================
+       3. TAMPILAN AWAL (START SCREEN)
+       ========================================================================== */
+    .screen-body {
+      padding: 1.5rem;
+    }
+
+    @media (min-width: 640px) {
+      .screen-body {
+        padding: 2rem;
+      }
+      .header-title {
+        font-size: 1.25rem;
+      }
+    }
+
+    .start-hero {
+      text-align: center;
+      padding: 0.75rem 0 1.25rem;
+    }
+
+    .hero-badge {
+      display: inline-block;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.375rem 0.875rem;
+      border-radius: 9999px;
+      margin-bottom: 0.875rem;
+    }
+
+    .hero-heading {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 0.5rem;
+    }
+
+    .hero-desc {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      max-width: 32rem;
+      margin: 0 auto;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin: 1.5rem 0;
+    }
+
+    .info-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 0.875rem 0.625rem;
+      text-align: center;
+    }
+
+    .info-card-value {
+      font-size: 1.125rem;
+      font-weight: 800;
+      color: var(--primary);
+    }
+
+    .info-card-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      margin-top: 0.125rem;
+    }
+
+    .rules-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 1rem 1.125rem;
+      margin-bottom: 1.5rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .rules-box-title {
+      font-weight: 700;
+      color: var(--text-primary);
+      margin-bottom: 0.375rem;
+    }
+
+    .rules-list {
+      padding-left: 1.25rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    /* ==========================================================================
+       4. TOMBOL UTAMA & TOMBOL PILIHAN GANDA
+       ========================================================================== */
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 100%;
+      padding: 0.9375rem 1.5rem;
+      background-color: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 700;
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      touch-action: manipulation;
+      user-select: none;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--primary-hover);
+    }
+
+    .btn-primary:focus-visible {
+      outline: 3px solid var(--primary-border);
+      outline-offset: 2px;
+    }
+
+    .quiz-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+      font-size: 0.8125rem;
+      color: var(--text-muted);
+    }
+
+    .question-pill {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-weight: 700;
+      padding: 0.3125rem 0.75rem;
+      border-radius: 9999px;
+    }
+
+    .question-card {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-xl);
+      padding: 1.5rem 1rem;
+      text-align: center;
+      margin-bottom: 1.25rem;
+    }
+
+    .question-prompt {
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .question-word {
+      font-size: 2.25rem;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+    }
+
+    @media (min-width: 640px) {
+      .question-word {
+        font-size: 3rem;
+      }
+    }
+
+    .options-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 0.6875rem;
+    }
+
+    .option-btn {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      gap: 0.875rem;
+      text-align: left;
+      padding: 0.875rem 1rem;
+      background-color: #ffffff;
+      border: 2px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      touch-action: manipulation;
+      font-family: inherit;
+      font-size: 0.9375rem;
+      color: var(--text-primary);
+    }
+
+    .option-btn:hover:not(:disabled) {
+      border-color: var(--primary-border);
+      background-color: var(--primary-soft);
+    }
+
+    .option-btn:disabled {
+      cursor: default;
+    }
+
+    .option-letter {
+      width: 2rem;
+      height: 2rem;
+      border-radius: var(--radius-sm);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-weight: 800;
+      font-size: 0.875rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .option-text {
+      line-height: 1.4;
+    }
+
+    .option-hiragana {
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .option-meaning {
+      color: var(--text-secondary);
+    }
+
+    /* State Warna Opsi Setelah Dijawab */
+    .option-btn.is-correct {
+      border-color: var(--success-border);
+      background-color: var(--success-soft);
+    }
+
+    .option-btn.is-correct .option-letter {
+      background-color: var(--success-bg);
+      color: #ffffff;
+    }
+
+    .option-btn.is-wrong {
+      border-color: var(--danger-border);
+      background-color: var(--danger-soft);
+    }
+
+    .option-btn.is-wrong .option-letter {
+      background-color: var(--danger-bg);
+      color: #ffffff;
+    }
+
+    .option-btn.is-dimmed {
+      opacity: 0.55;
+    }
+
+    /* ==========================================================================
+       5. MODAL FEEDBACK TENGAH LAYAR (TANPA ANIMASI / TRANSISI SAMA SEKALI)
+       ========================================================================== */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background-color: rgba(15, 23, 42, 0.68);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
       animation: none !important;
       transition: none !important;
     }
+
+    .modal-box {
+      width: 100%;
+      max-width: 32rem;
+      border-radius: var(--radius-xl);
+      padding: 1.375rem;
+      box-shadow: var(--shadow-modal);
+      color: #ffffff;
+      animation: none !important;
+      transition: none !important;
+    }
+
+    @media (min-width: 640px) {
+      .modal-box {
+        padding: 1.75rem;
+      }
+    }
+
+    /* Kontras Tinggi Hijau (Benar) & Merah (Salah) */
+    .modal-box.theme-correct {
+      background-color: var(--success-bg);
+      border: 3px solid #86efac;
+    }
+
+    .modal-box.theme-wrong {
+      background-color: var(--danger-bg);
+      border: 3px solid #fca5a5;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+    }
+
+    .status-pill {
+      display: inline-block;
+      background-color: rgba(0, 0, 0, 0.28);
+      color: #ffffff;
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.25rem 0.625rem;
+      border-radius: var(--radius-sm);
+      margin-bottom: 0.375rem;
+    }
+
+    .modal-word {
+      font-size: 1.625rem;
+      font-weight: 800;
+      line-height: 1.25;
+      color: #ffffff;
+    }
+
+    .modal-meaning {
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.95);
+      margin-top: 0.125rem;
+    }
+
+    .modal-reading-wrap {
+      text-align: right;
+      flex-shrink: 0;
+      background-color: rgba(0, 0, 0, 0.2);
+      padding: 0.375rem 0.625rem;
+      border-radius: var(--radius-md);
+    }
+
+    .modal-hiragana {
+      display: block;
+      font-size: 0.9375rem;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .modal-romaji {
+      display: block;
+      font-size: 0.75rem;
+      font-style: italic;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .example-panel {
+      background-color: #ffffff;
+      color: var(--text-primary);
+      border-radius: var(--radius-lg);
+      padding: 0.9375rem 1rem;
+      margin-bottom: 1.125rem;
+    }
+
+    .example-label {
+      font-size: 0.6875rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin-bottom: 0.25rem;
+    }
+
+    .example-jp {
+      font-size: 1.0625rem;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.5;
+      margin-bottom: 0.25rem;
+    }
+
+    .example-id {
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+
+    .btn-ok {
+      width: 100%;
+      padding: 0.875rem 1.25rem;
+      background-color: #ffffff;
+      color: var(--text-primary);
+      font-size: 1rem;
+      font-weight: 800;
+      border: none;
+      border-radius: var(--radius-lg);
+      cursor: pointer;
+      touch-action: manipulation;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.18);
+      animation: none !important;
+      transition: none !important;
+    }
+
+    .btn-ok:hover {
+      background-color: #f8fafc;
+    }
+
+    .btn-ok:focus-visible {
+      outline: 3px solid #ffffff;
+      outline-offset: 2px;
+    }
+
+    /* ==========================================================================
+       6. LAYAR HASIL AKHIR (RESULT SCREEN)
+       ========================================================================== */
+    .result-header {
+      text-align: center;
+      margin-bottom: 1.5rem;
+    }
+
+    .result-icon {
+      width: 4.25rem;
+      height: 4.25rem;
+      margin: 0 auto 0.875rem;
+      border-radius: 9999px;
+      background-color: var(--primary-soft);
+      color: var(--primary);
+      font-size: 2rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+    }
+
+    .result-title {
+      font-size: 1.5rem;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .result-subtitle {
+      font-size: 0.9375rem;
+      color: var(--text-secondary);
+      margin-top: 0.25rem;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .stat-box {
+      background-color: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 0.875rem 0.5rem;
+      text-align: center;
+    }
+
+    .stat-label {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .stat-val {
+      font-size: 1.375rem;
+      font-weight: 800;
+      margin-top: 0.125rem;
+    }
+
+    .stat-val.is-indigo { color: var(--primary); }
+    .stat-val.is-green { color: var(--success-bg); }
+    .stat-val.is-red { color: var(--danger-bg); }
+
+    .result-summary-text {
+      text-align: center;
+      font-size: 0.9375rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin-bottom: 1.25rem;
+    }
+
+    .review-section {
+      background-color: #fff1f2;
+      border: 1px solid #fecdd3;
+      border-radius: var(--radius-lg);
+      padding: 1rem;
+      margin-bottom: 1.5rem;
+      max-height: 15rem;
+      overflow-y: auto;
+    }
+
+    .review-title {
+      font-size: 0.8125rem;
+      font-weight: 800;
+      color: var(--danger-dark);
+      margin-bottom: 0.625rem;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+
+    .review-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .review-item {
+      background-color: #ffffff;
+      border: 1px solid #ffe4e6;
+      border-radius: var(--radius-sm);
+      padding: 0.5rem 0.75rem;
+      font-size: 0.875rem;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 0.25rem 0.75rem;
+    }
+
+    .review-word {
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .review-detail {
+      color: var(--text-secondary);
+    }
   </style>
 </head>
-<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col items-center justify-center p-4 sm:p-6">
+<body>
 
-  <!-- Container Utama -->
-  <main class="w-full max-w-2xl bg-white rounded-2xl shadow-lg border border-slate-200 overflow-hidden">
-    
-    <!-- Header Aplikasi -->
-    <header class="bg-indigo-600 text-white px-6 py-4 flex items-center justify-between">
+  <!-- CONTAINER UTAMA APLIKASI -->
+  <main class="app-container">
+    <!-- Header -->
+    <header class="app-header">
       <div>
-        <h1 class="text-lg sm:text-xl font-bold tracking-tight">Kuis Kosakata Bahasa Jepang</h1>
-        <p class="text-xs sm:text-sm text-indigo-100">Uji pemahaman 40 kosakata pilihan</p>
+        <h1 class="header-title">Kuis Kosakata Bahasa Jepang</h1>
+        <p class="header-subtitle">Latihan 40 Kosakata &amp; Bacaan Kanji</p>
       </div>
-      <div id="score-badge" class="bg-indigo-700/80 border border-indigo-400/30 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-semibold">
+      <div id="header-score-badge" class="score-badge hidden">
         Skor: <span id="live-score">0</span>
       </div>
     </header>
 
     <!-- Progress Bar -->
-    <div id="progress-container" class="w-full bg-slate-200 h-2">
-      <div id="progress-bar" class="bg-indigo-500 h-2 transition-all duration-300" style="width: 2.5%;"></div>
+    <div id="progress-track" class="progress-track hidden">
+      <div id="progress-fill" class="progress-fill"></div>
     </div>
 
-    <!-- Area Kuis Aktif -->
-    <section id="quiz-screen" class="p-6 sm:p-8">
-      <!-- Info Nomor Soal -->
-      <div class="flex items-center justify-between text-xs sm:text-sm font-medium text-slate-500 mb-4">
-        <span id="question-counter" class="bg-slate-100 px-3 py-1 rounded-full text-slate-700 font-semibold">Soal 1 / 40</span>
-        <span>Pilih arti yang tepat</span>
+    <!-- 1. TAMPILAN AWAL (START SCREEN) -->
+    <section id="start-screen" class="screen-body">
+      <div class="start-hero">
+        <span class="hero-badge">40 Kosakata Pilihan</span>
+        <h2 class="hero-heading">Siap Menguji Hafalan Kanji Anda?</h2>
+        <p class="hero-desc">
+          Pilih bacaan Hiragana beserta arti bahasa Indonesia yang paling tepat untuk setiap kosakata yang muncul.
+        </p>
       </div>
 
-      <!-- Kartu Pertanyaan Kosakata -->
-      <div class="bg-slate-50 border border-slate-200 rounded-2xl p-6 sm:p-8 text-center mb-6">
-        <p class="text-xs uppercase tracking-wider text-slate-400 font-semibold mb-2">Apa arti dari kosakata berikut?</p>
-        <h2 id="question-word" class="jp-text text-3xl sm:text-5xl font-bold text-slate-900 tracking-wide my-2">
-          お知らせ
-        </h2>
-      </div>
-
-      <!-- Pilihan Jawaban A, B, C, D -->
-      <div id="options-container" class="grid grid-cols-1 gap-3">
-        <!-- Opsi dirender melalui JavaScript -->
-      </div>
-    </section>
-
-    <!-- Layar Hasil Akhir -->
-    <section id="result-screen" class="hidden p-6 sm:p-10 text-center">
-      <div class="w-20 h-20 mx-auto mb-5 rounded-full bg-indigo-100 text-indigo-600 flex items-center justify-center text-3xl font-bold">
-        🎉
-      </div>
-      <h2 class="text-2xl sm:text-3xl font-bold text-slate-900 mb-2">Kuis Selesai!</h2>
-      <p class="text-slate-600 text-sm sm:text-base mb-6">Berikut adalah hasil latihan kosakata bahasa Jepang Anda:</p>
-
-      <div class="grid grid-cols-2 gap-4 max-w-md mx-auto mb-8">
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-          <p class="text-xs text-slate-500 font-medium mb-1">Jawaban Benar</p>
-          <p class="text-2xl sm:text-3xl font-bold text-indigo-600">
-            <span id="final-score">0</span> <span class="text-base font-normal text-slate-400">/ 40</span>
-          </p>
+      <div class="info-grid">
+        <div class="info-card">
+          <div class="info-card-value">40</div>
+          <div class="info-card-label">Total Soal Acak</div>
         </div>
-        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
-          <p class="text-xs text-slate-500 font-medium mb-1">Persentase</p>
-          <p id="final-percentage" class="text-2xl sm:text-3xl font-bold text-emerald-600">0%</p>
+        <div class="info-card">
+          <div class="info-card-value">A–D</div>
+          <div class="info-card-label">Pilihan Ganda</div>
+        </div>
+        <div class="info-card">
+          <div class="info-card-value">100%</div>
+          <div class="info-card-label">Kanji Terkontrol</div>
         </div>
       </div>
 
-      <p id="result-message" class="text-sm sm:text-base font-medium text-slate-700 mb-8 max-w-md mx-auto">
-        Luar biasa! Terus pertahankan pemahaman kosakata Anda.
-      </p>
+      <div class="rules-box">
+        <div class="rules-box-title">Petunjuk Singkat:</div>
+        <ul class="rules-list">
+          <li>Format pilihan jawaban adalah <strong>hiragana (Arti)</strong>.</li>
+          <li>Setelah memilih jawaban, kotak penjelasan langsung muncul di tengah layar.</li>
+          <li>Tekan tombol <strong>OK</strong> (atau tombol Enter/Spasi) untuk lanjut ke soal berikutnya.</li>
+        </ul>
+      </div>
 
-      <button id="restart-btn" type="button" class="w-full sm:w-auto px-8 py-3.5 bg-indigo-600 hover:bg-indigo-700 text-white font-bold rounded-xl shadow-md transition-all active:scale-[0.98] cursor-pointer">
-        Ulangi Kuis (Acak Ulang)
+      <button id="start-btn" type="button" class="btn-primary" onclick="startQuiz()">
+        Mulai Kuis
       </button>
     </section>
 
+    <!-- 2. HALAMAN KUIS (QUIZ SCREEN) -->
+    <section id="quiz-screen" class="screen-body hidden">
+      <div class="quiz-meta">
+        <span id="question-counter" class="question-pill">Soal 1 / 40</span>
+        <span>Pilih bacaan &amp; arti yang tepat</span>
+      </div>
+
+      <div class="question-card">
+        <p class="question-prompt">Apa cara baca dan arti dari kosakata berikut?</p>
+        <h2 id="question-word" class="question-word">お知らせ</h2>
+      </div>
+
+      <div id="options-container" class="options-grid">
+        <!-- 4 Tombol Pilihan Ganda A, B, C, D dirender via JavaScript -->
+      </div>
+    </section>
+
+    <!-- 4. LAYAR HASIL AKHIR (RESULT SCREEN) -->
+    <section id="result-screen" class="screen-body hidden">
+      <div class="result-header">
+        <div class="result-icon">★</div>
+        <h2 class="result-title">Kuis Selesai!</h2>
+        <p class="result-subtitle">Berikut ringkasan hasil latihan kosakata Anda:</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-label">Skor Akhir</div>
+          <div id="final-percentage" class="stat-val is-indigo">0%</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Benar</div>
+          <div id="final-correct" class="stat-val is-green">0</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-label">Salah</div>
+          <div id="final-wrong" class="stat-val is-red">0</div>
+        </div>
+      </div>
+
+      <p id="result-summary-text" class="result-summary-text">
+        Luar biasa! Terus pertahankan pemahaman kosakata Anda.
+      </p>
+
+      <!-- Daftar Kata yang Salah (Muncul jika ada jawaban salah) -->
+      <div id="wrong-review-section" class="review-section hidden">
+        <div class="review-title">Kosakata yang Perlu Dipelajari Ulang:</div>
+        <ul id="wrong-review-list" class="review-list"></ul>
+      </div>
+
+      <button id="restart-btn" type="button" class="btn-primary" onclick="startQuiz()">
+        Mulai Ulang Kuis
+      </button>
+    </section>
   </main>
 
-  <!-- Overlay & Kotak Penjelasan (Modal Tengah Layar Tanpa Animasi) -->
-  <div id="feedback-overlay" class="hidden fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4 no-motion">
-    <div id="feedback-box" class="w-full max-w-lg rounded-2xl p-5 sm:p-6 border-2 shadow-2xl no-motion">
-      <div class="flex items-start justify-between gap-3 mb-3">
+  <!-- 3. MODAL FEEDBACK TENGAH LAYAR (TERSEMBUNYI SEPENUHNYA SAAT AWAL) -->
+  <div id="feedback-overlay" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="feedback-word">
+    <div id="feedback-box" class="modal-box theme-correct">
+      <div class="modal-header">
         <div>
-          <span id="feedback-status" class="inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg mb-1">
-            Benar!
-          </span>
-          <p id="feedback-word-title" class="jp-text text-xl sm:text-2xl font-bold mt-1">
-            お知らせ
-          </p>
-          <h3 id="feedback-meaning" class="text-sm sm:text-base font-semibold opacity-95">
-            Pengumuman, pemberitahuan
-          </h3>
+          <span id="feedback-status" class="status-pill">✓ Jawaban Benar!</span>
+          <h3 id="feedback-word" class="modal-word">お知らせ</h3>
+          <p id="feedback-meaning" class="modal-meaning">Pengumuman, pemberitahuan</p>
         </div>
-        <div class="text-right shrink-0">
-          <span id="feedback-reading" class="jp-text text-xs sm:text-sm font-semibold block">
-            おしらせ
-          </span>
-          <span id="feedback-romaji" class="text-xs opacity-80 italic">
-            (oshirase)
-          </span>
+        <div class="modal-reading-wrap">
+          <span id="feedback-hiragana" class="modal-hiragana">おしらせ</span>
+          <span id="feedback-romaji" class="modal-romaji">(oshirase)</span>
         </div>
       </div>
 
-      <!-- Contoh Kalimat -->
-      <div id="feedback-example-wrapper" class="rounded-xl p-4 mb-5 bg-white/80 border border-black/10">
-        <p class="text-xs font-semibold uppercase tracking-wider opacity-75 mb-1">Contoh Kalimat:</p>
-        <p id="feedback-jp-example" class="jp-text text-base sm:text-lg font-medium mb-1 leading-relaxed">
-          がっこうからのお知らせをよみます。
-        </p>
-        <p id="feedback-id-example" class="text-xs sm:text-sm opacity-90">
-          Membaca pengumuman dari sekolah.
-        </p>
+      <div class="example-panel">
+        <div class="example-label">Contoh Kalimat:</div>
+        <p id="feedback-example-jp" class="example-jp">がっこうからのお知らせをよみます。</p>
+        <p id="feedback-example-id" class="example-id">Membaca pengumuman dari sekolah.</p>
       </div>
 
-      <!-- Tombol OK untuk Lanjut -->
-      <button id="next-btn" type="button" class="w-full py-3.5 px-6 rounded-xl font-bold text-white shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer no-motion">
+      <button id="ok-btn" type="button" class="btn-ok" onclick="goToNextQuestion()">
         OK
       </button>
     </div>
@@ -145,12 +811,14 @@
 
   <script>
     /**
-     * DATASET 40 KOSAKATA
+     * ==========================================================================
+     * DATASET 40 KOSAKATA BAHASA JEPANG
      * Aturan Ketat Kanji:
-     * HANYA huruf kanji dari daftar 40 kosakata yang digunakan di seluruh teks Jepang
-     * (soal maupun contoh kalimat). Kata lain di luar daftar ditulis full Hiragana/Katakana.
+     * HANYA karakter kanji yang berasal dari daftar 40 kosakata ini yang dipakai.
+     * Seluruh kata tambahan pada contoh kalimat ditulis murni Hiragana/Katakana.
+     * ==========================================================================
      */
-    const vocabularyList = [
+    const VOCABULARY_LIST = [
       {
         word: "お知らせ",
         hiragana: "おしらせ",
@@ -252,7 +920,7 @@
         hiragana: "かいじょう",
         romaji: "kaijou",
         meaning: "Tempat acara, venue",
-        exampleJp: "コンサート の会場はえきからちかいです。",
+        exampleJp: "コンサートの会場はえきからちかいです。",
         exampleId: "Tempat acara konser dekat dari stasiun."
       },
       {
@@ -404,7 +1072,7 @@
         hiragana: "ふくろ",
         romaji: "fukuro",
         meaning: "Kantong, tas",
-        exampleJp: "かったものをかみ の袋にいれます。",
+        exampleJp: "かったものをかみの袋にいれます。",
         exampleId: "Memasukkan barang yang dibeli ke dalam kantong kertas."
       },
       {
@@ -473,217 +1141,269 @@
       }
     ];
 
-    // State Aplikasi
-    let shuffledQuestions = [];
-    let currentIndex = 0;
-    let score = 0;
-    let isAnswered = false;
+    /**
+     * ==========================================================================
+     * STATE & REFERENSI ELEMEN DOM
+     * ==========================================================================
+     */
+    const state = {
+      questions: [],
+      currentIndex: 0,
+      score: 0,
+      isAnswered: false,
+      wrongItems: []
+    };
 
-    // Elemen DOM
-    const quizScreen = document.getElementById("quiz-screen");
-    const resultScreen = document.getElementById("result-screen");
-    const questionCounter = document.getElementById("question-counter");
-    const progressBar = document.getElementById("progress-bar");
-    const liveScore = document.getElementById("live-score");
-    const questionWord = document.getElementById("question-word");
-    const optionsContainer = document.getElementById("options-container");
-    
-    const feedbackOverlay = document.getElementById("feedback-overlay");
-    const feedbackBox = document.getElementById("feedback-box");
-    const feedbackStatus = document.getElementById("feedback-status");
-    const feedbackWordTitle = document.getElementById("feedback-word-title");
-    const feedbackMeaning = document.getElementById("feedback-meaning");
-    const feedbackReading = document.getElementById("feedback-reading");
-    const feedbackRomaji = document.getElementById("feedback-romaji");
-    const feedbackJpExample = document.getElementById("feedback-jp-example");
-    const feedbackIdExample = document.getElementById("feedback-id-example");
-    const nextBtn = document.getElementById("next-btn");
+    const dom = {
+      startScreen: document.getElementById("start-screen"),
+      quizScreen: document.getElementById("quiz-screen"),
+      resultScreen: document.getElementById("result-screen"),
+      headerScoreBadge: document.getElementById("header-score-badge"),
+      liveScore: document.getElementById("live-score"),
+      progressTrack: document.getElementById("progress-track"),
+      progressFill: document.getElementById("progress-fill"),
+      questionCounter: document.getElementById("question-counter"),
+      questionWord: document.getElementById("question-word"),
+      optionsContainer: document.getElementById("options-container"),
+      feedbackOverlay: document.getElementById("feedback-overlay"),
+      feedbackBox: document.getElementById("feedback-box"),
+      feedbackStatus: document.getElementById("feedback-status"),
+      feedbackWord: document.getElementById("feedback-word"),
+      feedbackMeaning: document.getElementById("feedback-meaning"),
+      feedbackHiragana: document.getElementById("feedback-hiragana"),
+      feedbackRomaji: document.getElementById("feedback-romaji"),
+      feedbackExampleJp: document.getElementById("feedback-example-jp"),
+      feedbackExampleId: document.getElementById("feedback-example-id"),
+      okBtn: document.getElementById("ok-btn"),
+      finalPercentage: document.getElementById("final-percentage"),
+      finalCorrect: document.getElementById("final-correct"),
+      finalWrong: document.getElementById("final-wrong"),
+      resultSummaryText: document.getElementById("result-summary-text"),
+      wrongReviewSection: document.getElementById("wrong-review-section"),
+      wrongReviewList: document.getElementById("wrong-review-list"),
+      startBtn: document.getElementById("start-btn"),
+      restartBtn: document.getElementById("restart-btn")
+    };
 
-    const finalScore = document.getElementById("final-score");
-    const finalPercentage = document.getElementById("final-percentage");
-    const resultMessage = document.getElementById("result-message");
-    const restartBtn = document.getElementById("restart-btn");
-
-    // Fungsi Utilitas Mengacak Array (Fisher-Yates Shuffle)
-    function shuffleArray(array) {
-      const copy = [...array];
+    /**
+     * ==========================================================================
+     * FUNGSI UTILITAS & LOGIKA KUIS
+     * ==========================================================================
+     */
+    function shuffleArray(list) {
+      const copy = list.slice();
       for (let i = copy.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+        const temp = copy[i];
+        copy[i] = copy[j];
+        copy[j] = temp;
       }
       return copy;
     }
 
-    // Inisialisasi / Mulai Kuis
-    function initQuiz() {
-      shuffledQuestions = shuffleArray(vocabularyList);
-      currentIndex = 0;
-      score = 0;
-      isAnswered = false;
+    function startQuiz() {
+      state.questions = shuffleArray(VOCABULARY_LIST);
+      state.currentIndex = 0;
+      state.score = 0;
+      state.isAnswered = false;
+      state.wrongItems = [];
 
-      liveScore.textContent = "0";
-      resultScreen.classList.add("hidden");
-      quizScreen.classList.remove("hidden");
-      document.getElementById("progress-container").classList.remove("hidden");
+      dom.liveScore.textContent = "0";
+      dom.feedbackOverlay.classList.add("hidden");
+      dom.startScreen.classList.add("hidden");
+      dom.resultScreen.classList.add("hidden");
 
-      renderQuestion();
+      dom.headerScoreBadge.classList.remove("hidden");
+      dom.progressTrack.classList.remove("hidden");
+      dom.quizScreen.classList.remove("hidden");
+
+      renderCurrentQuestion();
     }
 
-    // Membuat 4 Opsi Jawaban (1 Benar + 3 Pengecoh Acak)
-    function generateOptions(correctItem) {
-      const otherItems = vocabularyList.filter(item => item.word !== correctItem.word);
-      const randomDistractors = shuffleArray(otherItems).slice(0, 3);
-      const combinedOptions = shuffleArray([correctItem, ...randomDistractors]);
-      return combinedOptions;
+    function buildOptionsFor(correctItem) {
+      const distractors = VOCABULARY_LIST.filter(function (item) {
+        return item.word !== correctItem.word;
+      });
+      const pickedDistractors = shuffleArray(distractors).slice(0, 3);
+      return shuffleArray([correctItem, pickedDistractors[0], pickedDistractors[1], pickedDistractors[2]]);
     }
 
-    // Menampilkan Soal Saat Ini
-    function renderQuestion() {
-      isAnswered = false;
-      const currentItem = shuffledQuestions[currentIndex];
-      const total = shuffledQuestions.length;
+    function renderCurrentQuestion() {
+      state.isAnswered = false;
+      const currentItem = state.questions[state.currentIndex];
+      const total = state.questions.length;
 
-      // Update header & progress
-      questionCounter.textContent = `Soal ${currentIndex + 1} / ${total}`;
-      const progressPercent = ((currentIndex + 1) / total) * 100;
-      progressBar.style.width = `${progressPercent}%`;
+      dom.questionCounter.textContent = "Soal " + (state.currentIndex + 1) + " / " + total;
+      dom.progressFill.style.width = (((state.currentIndex + 1) / total) * 100) + "%";
+      dom.questionWord.textContent = currentItem.word;
 
-      // Tampilkan kata kanji/kana
-      questionWord.textContent = currentItem.word;
+      // Pastikan modal tertutup rapat sebelum opsi baru dirender
+      dom.feedbackOverlay.classList.add("hidden");
 
-      // Sembunyikan overlay & kotak penjelasan seketika
-      feedbackOverlay.classList.add("hidden");
-      feedbackBox.className = "w-full max-w-lg rounded-2xl p-5 sm:p-6 border-2 shadow-2xl no-motion";
+      const options = buildOptionsFor(currentItem);
+      const optionLabels = ["A", "B", "C", "D"];
+      dom.optionsContainer.innerHTML = "";
 
-      // Render 4 Tombol Opsi (A, B, C, D)
-      const options = generateOptions(currentItem);
-      const labels = ["A", "B", "C", "D"];
-      optionsContainer.innerHTML = "";
+      options.forEach(function (optionItem, index) {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.className = "option-btn";
+        button.dataset.isCorrect = optionItem.word === currentItem.word ? "true" : "false";
 
-      options.forEach((optionItem, idx) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.dataset.isCorrect = (optionItem.word === currentItem.word) ? "true" : "false";
-        btn.className = "option-btn w-full text-left p-4 rounded-xl border-2 border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50/40 transition-all flex items-center gap-3.5 cursor-pointer focus:outline-none";
-        
-        btn.innerHTML = `
-          <span class="option-badge w-8 h-8 rounded-lg bg-slate-100 text-slate-700 font-bold text-sm flex items-center justify-center shrink-0 transition-colors">
-            ${labels[idx]}
-          </span>
-          <span class="text-sm sm:text-base font-medium text-slate-800 leading-snug">
-            ${optionItem.meaning}
-          </span>
-        `;
+        const letterSpan = document.createElement("span");
+        letterSpan.className = "option-letter";
+        letterSpan.textContent = optionLabels[index];
 
-        btn.addEventListener("click", () => handleAnswer(btn, currentItem));
-        optionsContainer.appendChild(btn);
+        const textSpan = document.createElement("span");
+        textSpan.className = "option-text";
+
+        const hiraSpan = document.createElement("span");
+        hiraSpan.className = "option-hiragana";
+        hiraSpan.textContent = optionItem.hiragana + " ";
+
+        const meanSpan = document.createElement("span");
+        meanSpan.className = "option-meaning";
+        meanSpan.textContent = "(" + optionItem.meaning + ")";
+
+        textSpan.appendChild(hiraSpan);
+        textSpan.appendChild(meanSpan);
+        button.appendChild(letterSpan);
+        button.appendChild(textSpan);
+
+        button.addEventListener("click", function () {
+          selectOption(button, currentItem);
+        });
+
+        dom.optionsContainer.appendChild(button);
       });
     }
 
-    // Menangani Klik Jawaban Pengguna
-    function handleAnswer(selectedBtn, currentItem) {
-      if (isAnswered) return;
-      isAnswered = true;
+    function selectOption(selectedButton, currentItem) {
+      if (state.isAnswered) return;
+      state.isAnswered = true;
 
-      const isCorrect = selectedBtn.dataset.isCorrect === "true";
-      const allOptionBtns = optionsContainer.querySelectorAll(".option-btn");
+      const isCorrect = selectedButton.dataset.isCorrect === "true";
+      const allButtons = dom.optionsContainer.querySelectorAll(".option-btn");
 
-      // Nonaktifkan semua tombol opsi dan berikan highlight warna
-      allOptionBtns.forEach(btn => {
+      allButtons.forEach(function (btn) {
         btn.disabled = true;
-        btn.classList.remove("hover:border-indigo-400", "hover:bg-indigo-50/40", "cursor-pointer");
-        btn.classList.add("cursor-default");
-
-        const badge = btn.querySelector(".option-badge");
-        const btnIsCorrect = btn.dataset.isCorrect === "true";
-
-        if (btnIsCorrect) {
-          // Highlight hijau untuk opsi jawaban yang benar
-          btn.classList.remove("border-slate-200", "bg-white");
-          btn.classList.add("border-emerald-500", "bg-emerald-50");
-          badge.classList.remove("bg-slate-100", "text-slate-700");
-          badge.classList.add("bg-emerald-600", "text-white");
-        } else if (btn === selectedBtn && !isCorrect) {
-          // Highlight merah untuk opsi salah yang dipilih pengguna
-          btn.classList.remove("border-slate-200", "bg-white");
-          btn.classList.add("border-rose-500", "bg-rose-50");
-          badge.classList.remove("bg-slate-100", "text-slate-700");
-          badge.classList.add("bg-rose-600", "text-white");
+        const btnCorrect = btn.dataset.isCorrect === "true";
+        if (btnCorrect) {
+          btn.classList.add("is-correct");
+        } else if (btn === selectedButton && !isCorrect) {
+          btn.classList.add("is-wrong");
         } else {
-          btn.classList.add("opacity-60");
+          btn.classList.add("is-dimmed");
         }
       });
 
-      // Update skor jika benar
       if (isCorrect) {
-        score++;
-        liveScore.textContent = score;
-      }
-
-      // Isi data pada kotak penjelasan
-      feedbackWordTitle.textContent = currentItem.word;
-      feedbackMeaning.textContent = currentItem.meaning;
-      feedbackReading.textContent = currentItem.hiragana;
-      feedbackRomaji.textContent = `(${currentItem.romaji})`;
-      feedbackJpExample.textContent = currentItem.exampleJp;
-      feedbackIdExample.textContent = currentItem.exampleId;
-
-      // Atur gaya warna kotak penjelasan sesuai status Benar (Hijau) / Salah (Merah)
-      if (isCorrect) {
-        feedbackBox.classList.add("bg-emerald-100", "border-emerald-500", "text-emerald-950");
-        feedbackStatus.textContent = "✓ Jawaban Benar!";
-        feedbackStatus.className = "inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg mb-1 bg-emerald-600 text-white";
-        nextBtn.className = "w-full py-3.5 px-6 rounded-xl font-bold text-white bg-emerald-600 hover:bg-emerald-700 focus:ring-emerald-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer no-motion";
+        state.score += 1;
+        dom.liveScore.textContent = String(state.score);
       } else {
-        feedbackBox.classList.add("bg-rose-100", "border-rose-500", "text-rose-950");
-        feedbackStatus.textContent = "✕ Jawaban Salah!";
-        feedbackStatus.className = "inline-block text-xs font-bold uppercase tracking-wider px-2.5 py-1 rounded-lg mb-1 bg-rose-600 text-white";
-        nextBtn.className = "w-full py-3.5 px-6 rounded-xl font-bold text-white bg-rose-600 hover:bg-rose-700 focus:ring-rose-500 shadow-sm focus:outline-none focus:ring-2 focus:ring-offset-2 cursor-pointer no-motion";
+        state.wrongItems.push(currentItem);
       }
 
-      // Munculkan kotak penjelasan seketika di tengah layar tanpa animasi
-      feedbackOverlay.classList.remove("hidden");
+      // Isi konten modal penjelasan
+      dom.feedbackWord.textContent = currentItem.word;
+      dom.feedbackMeaning.textContent = currentItem.meaning;
+      dom.feedbackHiragana.textContent = currentItem.hiragana;
+      dom.feedbackRomaji.textContent = "(" + currentItem.romaji + ")";
+      dom.feedbackExampleJp.textContent = currentItem.exampleJp;
+      dom.feedbackExampleId.textContent = currentItem.exampleId;
+
+      if (isCorrect) {
+        dom.feedbackBox.className = "modal-box theme-correct";
+        dom.feedbackStatus.textContent = "✓ Jawaban Benar!";
+      } else {
+        dom.feedbackBox.className = "modal-box theme-wrong";
+        dom.feedbackStatus.textContent = "✕ Jawaban Salah!";
+      }
+
+      // Tampilkan modal seketika di tengah layar tanpa animasi
+      dom.feedbackOverlay.classList.remove("hidden");
+      dom.okBtn.focus();
     }
 
-    // Pindah ke Soal Berikutnya saat tombol OK diklik
-    nextBtn.addEventListener("click", () => {
-      feedbackOverlay.classList.add("hidden");
-      currentIndex++;
-      if (currentIndex < shuffledQuestions.length) {
-        renderQuestion();
+    function goToNextQuestion() {
+      if (!state.isAnswered) return;
+      dom.feedbackOverlay.classList.add("hidden");
+      state.currentIndex += 1;
+
+      if (state.currentIndex < state.questions.length) {
+        renderCurrentQuestion();
       } else {
-        showFinalResults();
+        showResultScreen();
       }
-    });
+    }
 
-    // Menampilkan Layar Skor Akhir
-    function showFinalResults() {
-      quizScreen.classList.add("hidden");
-      document.getElementById("progress-container").classList.add("hidden");
-      resultScreen.classList.remove("hidden");
+    function showResultScreen() {
+      dom.quizScreen.classList.add("hidden");
+      dom.progressTrack.classList.add("hidden");
+      dom.feedbackOverlay.classList.add("hidden");
+      dom.resultScreen.classList.remove("hidden");
 
-      const total = shuffledQuestions.length;
-      const percentage = Math.round((score / total) * 100);
+      const total = state.questions.length;
+      const correct = state.score;
+      const wrong = total - correct;
+      const percentage = Math.round((correct / total) * 100);
 
-      finalScore.textContent = score;
-      finalPercentage.textContent = `${percentage}%`;
+      dom.finalPercentage.textContent = percentage + "%";
+      dom.finalCorrect.textContent = String(correct);
+      dom.finalWrong.textContent = String(wrong);
 
       if (percentage === 100) {
-        resultMessage.textContent = "Sempurna! Anda menguasai seluruh 40 kosakata dengan tepat.";
+        dom.resultSummaryText.textContent = "Sempurna! Anda menguasai seluruh 40 kosakata dengan tepat.";
       } else if (percentage >= 80) {
-        resultMessage.textContent = "Hebat sekali! Pemahaman kosakata Anda sudah sangat kuat.";
+        dom.resultSummaryText.textContent = "Hebat sekali! Pemahaman kosakata Anda sudah sangat kuat.";
       } else if (percentage >= 60) {
-        resultMessage.textContent = "Cukup baik! Ulangi kuis untuk menghafal kosakata yang masih keliru.";
+        dom.resultSummaryText.textContent = "Cukup baik! Ulangi kuis untuk memantapkan kosakata yang masih keliru.";
       } else {
-        resultMessage.textContent = "Jangan menyerah! Perhatikan contoh kalimat pada penjelasan dan coba lagi.";
+        dom.resultSummaryText.textContent = "Tetap semangat! Pelajari daftar kata di bawah ini lalu coba lagi.";
+      }
+
+      // Tampilkan daftar kosakata yang salah jika ada
+      dom.wrongReviewList.innerHTML = "";
+      if (state.wrongItems.length > 0) {
+        dom.wrongReviewSection.classList.remove("hidden");
+        state.wrongItems.forEach(function (item) {
+          const li = document.createElement("li");
+          li.className = "review-item";
+
+          const wordSpan = document.createElement("span");
+          wordSpan.className = "review-word";
+          wordSpan.textContent = item.word;
+
+          const detailSpan = document.createElement("span");
+          detailSpan.className = "review-detail";
+          detailSpan.textContent = item.hiragana + " (" + item.meaning + ")";
+
+          li.appendChild(wordSpan);
+          li.appendChild(detailSpan);
+          dom.wrongReviewList.appendChild(li);
+        });
+      } else {
+        dom.wrongReviewSection.classList.add("hidden");
       }
     }
 
-    // Event Tombol Ulangi Kuis
-    restartBtn.addEventListener("click", initQuiz);
+    /**
+     * ==========================================================================
+     * EVENT LISTENERS (KLIK & KEYBOARD)
+     * ==========================================================================
+     */
+    dom.startBtn.addEventListener("click", startQuiz);
+    dom.restartBtn.addEventListener("click", startQuiz);
+    dom.okBtn.addEventListener("click", goToNextQuestion);
 
-    // Jalankan kuis saat halaman dimuat
-    window.addEventListener("DOMContentLoaded", initQuiz);
+    // Dukungan tombol Enter atau Spasi saat modal feedback terbuka
+    document.addEventListener("keydown", function (event) {
+      const isModalVisible = !dom.feedbackOverlay.classList.contains("hidden");
+      if (isModalVisible && (event.key === "Enter" || event.key === " ")) {
+        event.preventDefault();
+        goToNextQuestion();
+      }
+    });
   </script>
 </body>
 </html>
